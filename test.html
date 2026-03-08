@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume Optimization + Job Scraper</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        .header h1 { font-size: 2em; margin-bottom: 10px; }
+        .main-content { padding: 40px; }
+        .section { margin-bottom: 30px; }
+        .section-title {
+            font-size: 1.3em;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #333;
+            display: flex;
+            align-items: center;
+        }
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 24px;
+            background: #667eea;
+            margin-right: 12px;
+        }
+        .input-type-btn {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        .input-type-btn.active { background: #667eea; color: white; }
+        .input-container { display: none; }
+        .input-container.active { display: block; }
+        textarea, input[type="url"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+        }
+        textarea { min-height: 150px; font-family: 'Courier New', monospace; }
+        .scrape-btn {
+            width: 100%;
+            padding: 12px;
+            background: #10b981;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        .scrape-btn:hover { background: #059669; }
+        .job-site-info {
+            display: flex;
+            gap: 10px;
+            padding: 12px;
+            background: #f0fdf4;
+            border-radius: 8px;
+            margin-top: 10px;
+            font-size: 0.9em;
+        }
+        .status-message {
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+        .status-message.info { background: #dbeafe; color: #1e40af; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 Resume Optimizer + Job Scraper</h1>
+            <p>Extract job descriptions & generate ATS-optimized resumes</p>
+        </div>
+        <div class="main-content">
+            <div class="section">
+                <div class="section-title">Job Description</div>
+                <div style="display:flex;gap:10px;margin-bottom:15px">
+                    <button class="input-type-btn active" onclick="switchTab('text')">Paste Text</button>
+                    <button class="input-type-btn" onclick="switchTab('url')">From URL + Scraper</button>
+                </div>
+                <div id="job-text" class="input-container active">
+                    <textarea id="jobText" placeholder="Paste job description..."></textarea>
+                </div>
+                <div id="job-url" class="input-container">
+                    <input type="url" id="jobUrl" placeholder="https://linkedin.com/jobs/view/123456">
+                    <div class="job-site-info">
+                        <span>✅ Supported: 🔵 LinkedIn | 🟢 Indeed | 🟡 Glassdoor | 🔴 Dice</span>
+                    </div>
+                    <button class="scrape-btn" onclick="scrape()">🚀 Extract Job Description</button>
+                    <div style="background:#f0f9ff;padding:15px;border-radius:8px;margin-top:10px;font-size:0.9em">
+                        <strong>How it works:</strong>
+                        <ol style="margin:10px 0 0 20px;line-height:1.8">
+                            <li>Login to job site in this browser</li>
+                            <li>Paste job URL above</li>
+                            <li>Click "Extract" for a custom script</li>
+                            <li>Run script on job page console</li>
+                            <li>Description auto-copies!</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        function switchTab(type) {
+            document.querySelectorAll('.input-type-btn').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+            document.querySelectorAll('.input-container').forEach(c => c.classList.remove('active'));
+            document.getElementById('job-' + type).classList.add('active');
+        }
+        
+        function scrape() {
+            const url = document.getElementById('jobUrl').value.trim();
+            if (!url) { alert('Enter URL first'); return; }
+            
+            let site = '';
+            if (url.includes('linkedin.com')) site = 'LinkedIn';
+            else if (url.includes('indeed.com')) site = 'Indeed';
+            else if (url.includes('glassdoor.com')) site = 'Glassdoor';
+            else if (url.includes('dice.com')) site = 'Dice';
+            else { alert('Unsupported site'); return; }
+            
+            const scripts = {
+                'LinkedIn': `(function(){const t=document.querySelector('h1,h2[class*="job"]')?.innerText||'',c=document.querySelector('a[class*="company"]')?.innerText||'',d=document.querySelector('div[class*="description"]')?.innerText||'';navigator.clipboard.writeText('Job: '+t+'\\n\\nCompany: '+c+'\\n\\nDescription:\\n'+d);alert('✅ Copied!')})();`,
+                'Indeed': `(function(){const t=document.querySelector('[class*="jobTitle"]')?.innerText||'',d=document.querySelector('#jobDescriptionText')?.innerText||'';navigator.clipboard.writeText('Job: '+t+'\\n\\nDescription:\\n'+d);alert('✅ Copied!')})();`,
+                'Glassdoor': `(function(){const t=document.querySelector('[data-test="job-title"]')?.innerText||'',d=document.querySelector('.desc')?.innerText||'';navigator.clipboard.writeText('Job: '+t+'\\n\\nDescription:\\n'+d);alert('✅ Copied!')})();`,
+                'Dice': `(function(){const t=document.querySelector('h1')?.innerText||'',d=document.querySelector('#jobDescription')?.innerText||'';navigator.clipboard.writeText('Job: '+t+'\\n\\nDescription:\\n'+d);alert('✅ Copied!')})();`
+            };
+            
+            const msg = document.createElement('div');
+            msg.className = 'status-message info';
+            msg.innerHTML = `
+                <strong>${site} Extractor Ready!</strong><br><br>
+                <strong>Step 1:</strong> <a href="${url}" target="_blank" style="color:#1e40af;font-weight:600;text-decoration:underline">Open job page →</a><br><br>
+                <strong>Step 2:</strong> Press F12, go to Console tab<br><br>
+                <strong>Step 3:</strong> Copy & paste this:<br>
+                <textarea readonly style="width:100%;height:70px;margin:10px 0;font-family:monospace;font-size:0.7em;padding:8px;background:#1e1e1e;color:#d4d4d4;border-radius:4px;border:none">${scripts[site]}</textarea>
+                <button onclick="navigator.clipboard.writeText(\`${scripts[site]}\`);this.textContent='✅ Copied!';this.style.background='#059669'" style="width:100%;padding:10px;background:#10b981;color:white;border:none;border-radius:6px;cursor:pointer;font-weight:600;margin-bottom:10px">📋 Copy Script</button>
+                <strong>Step 4:</strong> Press Enter - job description copies to clipboard!<br>
+                <strong>Step 5:</strong> Return here, switch to "Paste Text" tab and paste
+            `;
+            document.getElementById('job-url').appendChild(msg);
+            setTimeout(() => msg.scrollIntoView({behavior:'smooth',block:'center'}), 100);
+        }
+    </script>
+</body>
+</html>
+
